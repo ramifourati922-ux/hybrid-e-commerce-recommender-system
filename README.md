@@ -6,7 +6,7 @@ them in about 40 ms (p95) on a laptop CPU. Built on 3.1 million real interaction
 
 **What it shows, in three lines**
 
-- With a strict temporal evaluation, the hybrid improves NDCG@10 by **26%** over the best single model for
+- With a strict temporal evaluation, the hybrid improves NDCG@10 by **27%** over the best single model for
   customers with 5+ purchases (0.0230 against 0.0182, 95% CI of the difference: +0.0024 to +0.0074).
 - The best single model was not ALS or item-kNN. It was a list of **recently popular items**. Under the more
   common leave-last-out protocol the conclusion reverses.
