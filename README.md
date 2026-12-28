@@ -154,8 +154,8 @@ Also `POST /feedback` (stored in SQLite for the next retraining) and `GET /healt
 request at a time on an i9-11900H, in process, not under load. In the Docker container, over HTTP, p95 for
 recommendations ranged from about 40 to 90 ms between runs on the same busy laptop.
 
-**Deploy the demo.** `tasks.py space` assembles an 11 MB folder with 150 anonymised customers and 6,000
-products. Steps are in [docs/deploy.md](docs/deploy.md).
+**Deploy the demo.** The app runs from a fresh clone with the small bundle in `app/demo_bundle` (150 anonymised
+customers, 6,000 products). Steps are in [docs/deploy.md](docs/deploy.md).
 
 ## Project layout
 
@@ -193,5 +193,5 @@ research and education only. See the [data card](docs/data_card.md).
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). It does not cover the Amazon Reviews 2023 data, or the product
-images and titles visible in the screenshots, which belong to their owners.
+The code is under the [MIT licence](LICENSE). It does not cover the Amazon Reviews 2023 data, including the
+extract in `app/demo_bundle`, or the product images and titles in the screenshots, which belong to their owners.

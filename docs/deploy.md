@@ -1,25 +1,34 @@
-# Deploying the demo to Hugging Face Spaces
+# Deploying the demo
 
-Streamlit apps run on Spaces through the **Docker** SDK (the built-in Streamlit SDK was retired in 2025).
+The repository contains everything the demo needs: `app/demo_bundle` (150 anonymised customers, 6,000 products,
+11 MB), `app/requirements.txt` and `packages.txt`. The text encoder (135 MB) is downloaded at the first start.
 
-**Before publishing:** the folder contains product titles, descriptions and image links from Amazon Reviews 2023,
-a dataset with no stated licence. Decide whether you are comfortable making that extract public. A private Space
-is an option.
+The bundle includes product titles, descriptions and image links from Amazon Reviews 2023, a dataset with no
+stated licence. It is published for research and education only.
 
-1. Build the folder: `uv run python tasks.py demo space`. The result is in `artifacts/space` (about 11 MB).
-2. Create a Space at https://huggingface.co/new-space. Choose **Docker**, then **Blank**, and the free CPU hardware.
-   Check the current free tier on that page.
-3. Create a write token in your Hugging Face settings, then log in. The token is typed at the prompt:
-   ```bash
-   uvx --from huggingface_hub hf auth login
-   ```
-4. Upload, with your own user and Space names:
-   ```bash
-   uvx --from huggingface_hub hf upload YOUR_USER/YOUR_SPACE artifacts/space . --repo-type space
-   ```
-5. The Space builds its image and downloads the 135 MB text encoder once. Follow progress in the **Logs** tab.
-6. Add the link to the README.
+## Streamlit Community Cloud (free)
 
-To test the image first, with Docker running:
-`docker build -t recsys-space artifacts/space`, then
-`docker run -p 127.0.0.1:7860:7860 recsys-space`, and open http://127.0.0.1:7860.
+1. Sign in to https://share.streamlit.io with GitHub and click **Create app**, then deploy from GitHub.
+2. Fill in:
+   - Repository: `ramifourati922-ux/hybrid-e-commerce-recommender-system`
+   - Branch: `main`
+   - Main file path: `app/streamlit_app.py`
+   - **Advanced settings → Python version: 3.11**. No secrets are needed.
+3. Click **Deploy**. The first start takes several minutes.
+
+The demo peaked at 758 MB of memory in a container limited to 1 GB. The platform documents 690 MB to 2.7 GB per app.
+Free apps go to sleep when nobody uses them, and wake up on the next visit.
+
+## Hugging Face Spaces (paid)
+
+Hugging Face now requires a PRO subscription to host Docker Spaces, which Streamlit apps need there.
+`uv run python tasks.py space` assembles the folder in `artifacts/space`, then:
+
+```bash
+uvx --from huggingface_hub hf auth login
+uvx --from huggingface_hub hf upload YOUR_USER/YOUR_SPACE artifacts/space . --repo-type space
+```
+
+## Refreshing the demo
+
+After retraining, run `uv run python tasks.py demo` and commit `app/demo_bundle`.

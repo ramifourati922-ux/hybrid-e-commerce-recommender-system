@@ -15,18 +15,26 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from recsys.data.download import main as download  # noqa: E402
 from recsys.service import Recommender  # noqa: E402
 
 st.set_page_config(page_title="Hybrid recommender", page_icon="🎮", layout="wide")
 BLUE, GREY = "#2a78d6", "#898781"
 
 
-@st.cache_resource(show_spinner="Loading the model…")
+DEMO = Path(__file__).with_name("demo_bundle")
+
+
+@st.cache_resource(show_spinner="Loading the model. The first start downloads it, which can take a minute…")
 def load() -> Recommender:
     path = os.environ.get("RECSYS_BUNDLE")
-    demo = ROOT / "artifacts" / "demo"
-    if path is None and not (ROOT / "artifacts" / "models" / "LATEST").exists() and demo.exists():
-        path = str(demo)
+    if path is None and not (ROOT / "artifacts" / "models" / "LATEST").exists():
+        # A fresh clone, for example on a free host: use the small bundle shipped with the app.
+        path = str(DEMO)
+        try:
+            download(encoder_only=True)
+        except OSError as e:  # the app still works, with keyword search only
+            print(f"text encoder not available: {e}")
     return Recommender.load(Path(path) if path else None)
 
 

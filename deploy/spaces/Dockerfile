@@ -7,7 +7,7 @@ RUN pip install --no-cache-dir --timeout 120 --retries 10 -r requirements.txt
 COPY --chown=user . .
 RUN chown user:user .
 USER user
-ENV PYTHONPATH=src RECSYS_ROOT=/home/user/app RECSYS_BUNDLE=artifacts/demo
+ENV PYTHONPATH=src RECSYS_ROOT=/home/user/app RECSYS_BUNDLE=app/demo_bundle
 # Fetch the 135 MB text encoder at build time, not at each cold start
 RUN python -c "from recsys.data.download import main; main(encoder_only=True)"
 EXPOSE 7860

@@ -269,3 +269,11 @@ def test_every_app_page_renders_and_clicks_adapt(bundle_path, monkeypatch, tmp_p
     at.button[0].click().run()
     assert not at.exception and len(at.session_state.clicks) == 1
     assert "You viewed" in [s.value for s in at.subheader]
+
+
+def test_shipped_demo_bundle_runs_without_the_encoder(tmp_path, monkeypatch):
+    monkeypatch.setattr("recsys.service.MODEL_CACHE", tmp_path)
+    demo = Recommender.load(ROOT / "app" / "demo_bundle")
+    assert all(str(u).startswith("demo-") for u in demo.b.user_ids)  # no real user id is published
+    assert len(demo.recommend(demo.user_history("demo-001"), 10)) == 10
+    assert demo.search("wireless controller", 5)

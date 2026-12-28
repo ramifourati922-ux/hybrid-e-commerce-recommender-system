@@ -1,0 +1,61 @@
+# Generated from uv.lock for Streamlit Community Cloud, which reads this file before the root uv.lock:
+# uv export --frozen --no-default-groups --group app --no-emit-project --no-hashes --no-annotate --no-header
+altair==6.4.0
+annotated-doc==0.0.7
+annotated-types==0.9.0
+anyio==4.16.0
+attrs==26.1.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+click==8.5.1
+colorama==0.4.6 ; sys_platform == 'win32'
+faiss-cpu==1.16.1
+fastapi==0.169.1
+filelock==4.7.0
+flatbuffers==26.12.11
+fsspec==2026.9.0
+h11==0.16.0
+hf-xet==1.8.2 ; platform_machine == 'AMD64' or platform_machine == 'ARM64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64'
+httpcore2==2.18.3 ; sys_platform != 'emscripten'
+httpx2==2.18.3
+huggingface-hub==2.8.0
+idna==3.22
+itsdangerous==2.2.0
+jinja2==3.1.6
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+lightgbm==4.7.0
+markupsafe==3.0.4
+narwhals==2.31.0
+numpy==2.4.6
+onnxruntime==1.32.0
+opentelemetry-api==1.46.2
+orjson==3.13.0
+packaging==26.4
+pandas==2.3.3
+pillow==13.0.0
+protobuf==7.37.1
+pyarrow==26.0.1
+pydantic==2.14.4
+pydantic-core==2.50.5
+pydeck==0.9.4
+python-dateutil==4.0.0
+python-multipart==0.0.37
+pytz==2026.6
+pyyaml==6.0.5
+referencing==0.37.0
+requests==2.34.2
+rpds-py==2026.9.1
+scipy==1.17.1
+starlette==1.11.2
+streamlit==1.69.0
+tokenizers==0.23.3
+tqdm==4.70.2
+truststore==0.10.5 ; sys_platform != 'emscripten'
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+tzdata==2026.6
+urllib3==2.8.1
+uvicorn==0.58.0
+watchdog==7.1.1 ; sys_platform != 'emscripten'
+websockets==17.4

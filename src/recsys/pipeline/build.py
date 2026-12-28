@@ -5,7 +5,6 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
-import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +20,8 @@ from recsys.models.hybrid import CandidateStage, Ranker
 from recsys.models.postprocess import Rules
 from recsys.pipeline.common import load_all, read_params, tracked
 from recsys.search import BM25
+
+DEMO = ROOT / "app" / "demo_bundle"  # tracked in git, so that the app can be deployed from the repository
 
 
 def make_bundle(
@@ -101,7 +102,7 @@ def demo(n_users: int = 150, n_items: int = 6000, out: Path | None = None) -> No
     )
     order = np.argsort(-(b.stage.stats.count + 20 * b.stage.stats.trend)[rest])
     keep = np.union1d(must, rest[order[: max(0, n_items - len(must))]])
-    out = out or ARTIFACTS / "demo"
+    out = out or DEMO
     small = b.subset(users, keep, f"{b.version}-demo", [f"demo-{i + 1:03d}" for i in range(len(users))])
     small.save(out)
     size = sum(f.stat().st_size for f in out.iterdir()) / 1e6
@@ -111,25 +112,13 @@ def demo(n_users: int = 150, n_items: int = 6000, out: Path | None = None) -> No
 def space() -> None:
     """Assemble the folder to upload to Hugging Face Spaces. Nothing is uploaded here."""
     out = ARTIFACTS / "space"
+    shutil.rmtree(out, ignore_errors=True)
     ignore = shutil.ignore_patterns("__pycache__")
     for name in ("src", "app", "reports"):
         shutil.copytree(ROOT / name, out / name, dirs_exist_ok=True, ignore=ignore)
-    shutil.copytree(ARTIFACTS / "demo", out / "artifacts" / "demo", dirs_exist_ok=True)
     for f in ("README.md", "Dockerfile"):
         shutil.copy(ROOT / "deploy" / "spaces" / f, out / f)
-    export = [
-        "uv",
-        "export",
-        "--frozen",
-        "--no-default-groups",
-        "--group",
-        "app",
-        "--no-emit-project",
-        "--no-hashes",
-        "-o",
-        str(out / "requirements.txt"),
-    ]
-    subprocess.run(export, check=True, stdout=subprocess.DEVNULL, cwd=ROOT)
+    shutil.copy(ROOT / "app" / "requirements.txt", out / "requirements.txt")
     files = [f for f in out.rglob("*") if f.is_file()]
     print(
         f"{len(files)} files, {sum(f.stat().st_size for f in files) / 1e6:.1f} MB, largest "
