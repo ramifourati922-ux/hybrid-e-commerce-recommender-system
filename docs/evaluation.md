@@ -97,3 +97,28 @@ robustness check on the *ordering* of models, not a basis for conclusions.
 - Offline hits only reward what users found without us. A good recommendation nobody saw counts as a miss.
 - Reviews stand in for purchases: not all buyers write reviews, and review dates lag purchase dates.
 - Each user-item pair appears once, so repeat purchases of consumables cannot be evaluated.
+
+## 8. What changed after the protocol was written
+
+The protocol promised one look at the test set. There were two complete runs, and this is why.
+
+1. **First run.** The re-ranker was trained on one cutoff (the validation period). On the test it did not beat
+   recent popularity: NDCG@10 0.0158 against 0.0182 for warm users, 0.0069 against 0.0294 for new users.
+   The numbers are kept in `reports/results_temporal_v1_single_snapshot.json`.
+2. **Cause.** Within one cutoff, item age and popularity identify individual products. The ranker could
+   memorise them, and early stopping on other users of the same cutoff could not reveal it.
+3. **Fix, chosen on validation only** (`reports/ranker.json`): train on five rolling cutoffs from 2021 to
+   early 2022 and check on the later validation period.
+
+   | Validation NDCG@10 | Warm | Cold | New |
+   |---|---|---|---|
+   | One cutoff | 0.0191 | 0.0171 | 0.0211 |
+   | Rolling cutoffs | 0.0221 | 0.0187 | 0.0195 |
+   | Rolling cutoffs + monotone constraints (chosen) | 0.0219 | 0.0181 | 0.0208 |
+   | Recent popularity | 0.0088 | 0.0141 | 0.0215 |
+
+   No ranker beat plain trending for new users, so they get the trending order.
+4. **Second run.** These are the reported results.
+
+The fix was selected without test data, but the decision to look for one came from a test result. The
+reported numbers are therefore slightly less independent than a single run would be.

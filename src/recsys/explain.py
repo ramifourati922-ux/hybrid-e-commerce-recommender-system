@@ -1,9 +1,10 @@
 """Reasons that are true by construction.
 
 The re-ranker score is split over its features with SHAP values, and features are grouped by the generator
-they describe. The reason shown is the group that pushed the item up the most, *among the generators that
-actually retrieved it*. The item quoted ("because you bought X") is the history item with the largest
-contribution to that generator's score, not a guess.
+they describe. The reason shown is a group that pushed the item up, *among the generators that actually
+retrieved it*: the strongest personal one if it is material, otherwise the strongest overall. The item
+quoted ("because you bought X") is the history item with the largest contribution to that generator's
+score, not a guess.
 """
 
 from __future__ import annotations
@@ -23,6 +24,9 @@ FAMILIES = {
     "trending": ("trending_score", "trending_rr", "trend_log", "trend_ratio"),
     "category": ("category_score", "category_rr", "cat_share", "cat_days_since"),
 }
+# Nearly every good candidate is trending, so that alone says little about *this* customer. A personal reason
+# is preferred when it is real: a positive push, worth at least this fraction of the trend's push.
+PERSONAL_MIN = 0.25
 FAMILY_COLS = {s: [FEATURES.index(f) for f in cols] for s, cols in FAMILIES.items()}
 
 
@@ -41,7 +45,13 @@ def pick_source(x: np.ndarray, shap: np.ndarray) -> str:
     retrieved = [s for j, s in enumerate(SOURCES) if x[len(SOURCES) + j] > 0]
     if x[FEATURES.index("user_n")] == 0:  # ranked by trend, not by the model: no SHAP values to read
         return "trending" if "trending" in retrieved else retrieved[0]
-    return max(retrieved, key=lambda s: float(shap[FAMILY_COLS[s]].sum()))
+    push = {s: float(shap[FAMILY_COLS[s]].sum()) for s in retrieved}
+    personal = {s: v for s, v in push.items() if s != "trending" and v > 0}
+    if personal:
+        best = max(personal, key=lambda s: personal[s])
+        if personal[best] >= PERSONAL_MIN * push.get("trending", 0.0):
+            return best
+    return max(retrieved, key=lambda s: push[s])
 
 
 def evidence(source: str, item: int, hist: Histories, stage: CandidateStage) -> int | None:
@@ -77,7 +87,9 @@ def explain(
     category = stage.stats.cat_names[stage.stats.cat[item]].split(" > ")
     cat = " ".join(category) if category != ["Unknown"] else "this shop"
     if source == "knn" and ref is not None:
-        return Reason(source, f"Because you {verb} “{_short(titles[ref])}”: often bought together", ref)
+        return Reason(
+            source, f"Because you {verb} “{_short(titles[ref])}”: also bought by the same customers", ref
+        )
     if source == "als" and ref is not None:
         return Reason(source, f"Because you {verb} “{_short(titles[ref])}”: liked by similar customers", ref)
     if source == "semantic" and ref is not None:

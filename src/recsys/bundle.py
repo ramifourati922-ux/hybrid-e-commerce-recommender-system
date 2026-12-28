@@ -52,6 +52,7 @@ class Bundle:
             cat=st.cat,
             consumable=st.consumable,
             emb_mean=s.semantic.mean,
+            emb_norm=s.semantic.norm,
             popularity=self.popularity,
             user_ids=self.user_ids.astype("S"),
             h_indptr=self.hist.indptr,
@@ -98,7 +99,7 @@ class Bundle:
         stage = CandidateStage(
             ALS(a["als_y"], cfg["als"]["alpha"], cfg["als"]["reg"], a["als_gram"]),
             ItemKNN(sp.load_npz(path / "knn.npz"), cfg["knn_half_life"]),
-            Semantic(np.load(path / "emb.npy"), cfg["semantic_half_life"], a["emb_mean"]),
+            Semantic(np.load(path / "emb.npy"), cfg["semantic_half_life"], a["emb_mean"], a["emb_norm"]),
             stats,
         )
         users = a["user_ids"].astype("U")
@@ -137,7 +138,7 @@ class Bundle:
         stage = CandidateStage(
             ALS(s.als.y[keep], s.als.alpha, s.als.reg, s.als.gram),
             ItemKNN(s.knn.sim[keep][:, keep].tocsr(), s.knn.half_life),
-            Semantic(s.semantic.emb[keep], s.semantic.half_life, s.semantic.mean),
+            Semantic(s.semantic.emb[keep], s.semantic.half_life, s.semantic.mean, s.semantic.norm[keep]),
             stats,
         )
         rows = [self.hist.slice(u, u + 1) for u in users]

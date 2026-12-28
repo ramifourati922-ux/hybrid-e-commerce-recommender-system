@@ -156,11 +156,9 @@ def metrics_view(_: Recommender) -> None:
     st.caption(f"{int(table.n_users.iloc[0]):,} test customers. Models saw nothing after 30 November 2022.")
     k = st.radio("List length", [10, 20], horizontal=True)
     cols = ["recall", "ndcg", "map", "hitrate", "mrr", "coverage", "diversity", "novelty", "head_share"]
-    st.dataframe(
-        table[[f"{c}@{k}" for c in cols]]
-        .style.format("{:.4f}")
-        .highlight_max(subset=[f"{c}@{k}" for c in cols[:5]], props="font-weight:bold")
-    )
+    shown = table[[f"{c}@{k}" for c in cols]].style.format("{:.4f}", na_rep="none")
+    best = [f"{c}@{k}" for c in cols[:5]]
+    st.dataframe(shown.highlight_max(subset=best, props="font-weight:bold"), height=35 * (len(table) + 1) + 3)
     st.subheader("Accuracy against variety")
     x = st.selectbox(
         "Compare accuracy with",
@@ -174,6 +172,8 @@ def metrics_view(_: Recommender) -> None:
     )
     d = table.reset_index(names="model").rename(columns={f"{x}@{k}": "x", f"ndcg@{k}": "ndcg"})
     d["hybrid"] = d.model.str.startswith("Hybrid")
+    # The hybrid variants sit on top of each other: label the final one, the tooltip names the others.
+    d["label"] = d.model.where(~d.hybrid | d.model.str.contains("MMR"), "")
     base = alt.Chart(d).encode(
         x=alt.X(
             "x:Q", title=x.replace("_", " ").capitalize() + f"@{k}", scale=alt.Scale(zero=False, padding=30)
@@ -185,9 +185,9 @@ def metrics_view(_: Recommender) -> None:
     st.altair_chart(
         (
             base.mark_circle(size=110, opacity=1).encode(color=color)
-            + base.mark_text(align="left", dx=9, dy=-7).encode(text="model")
+            + base.mark_text(color=GREY, align="left", dx=9, dy=-7).encode(text="label")
         ).properties(height=420),
-        use_container_width=True,
+        width="stretch",
     )
     st.caption(
         "Blue: hybrid models. Offline metrics reward guessing past behaviour; they do not measure the "

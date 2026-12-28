@@ -1,0 +1,966 @@
+{
+  "summary": {
+    "vector/en": {
+      "precision@10": 0.9400000000000001,
+      "hit@10": 1.0,
+      "mrr@10": 0.95
+    },
+    "vector/fr": {
+      "precision@10": 0.54,
+      "hit@10": 0.8,
+      "mrr@10": 0.65
+    },
+    "vector/ar": {
+      "precision@10": 0.29,
+      "hit@10": 0.8,
+      "mrr@10": 0.4877777777777778
+    },
+    "vector/all": {
+      "precision@10": 0.59,
+      "hit@10": 0.8666666666666667,
+      "mrr@10": 0.6959259259259258
+    },
+    "bm25/en": {
+      "precision@10": 0.76,
+      "hit@10": 1.0,
+      "mrr@10": 0.95
+    },
+    "bm25/fr": {
+      "precision@10": 0.05,
+      "hit@10": 0.3,
+      "mrr@10": 0.14444444444444443
+    },
+    "bm25/ar": {
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0
+    },
+    "bm25/all": {
+      "precision@10": 0.26999999999999996,
+      "hit@10": 0.43333333333333335,
+      "mrr@10": 0.3648148148148148
+    },
+    "hybrid/en": {
+      "precision@10": 0.8800000000000001,
+      "hit@10": 1.0,
+      "mrr@10": 1.0
+    },
+    "hybrid/fr": {
+      "precision@10": 0.38999999999999996,
+      "hit@10": 0.9,
+      "mrr@10": 0.43194444444444446
+    },
+    "hybrid/ar": {
+      "precision@10": 0.27999999999999997,
+      "hit@10": 0.8,
+      "mrr@10": 0.4877777777777778
+    },
+    "hybrid/all": {
+      "precision@10": 0.5166666666666667,
+      "hit@10": 0.9,
+      "mrr@10": 0.6399074074074075
+    }
+  },
+  "queries": [
+    {
+      "intent": "wireless controller for PS4",
+      "lang": "en",
+      "mode": "vector",
+      "n_expected": 911,
+      "precision@10": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Wireless Controller for PS4 - Touch Panel Controller with Dual Axis Vibration an"
+    },
+    {
+      "intent": "wireless controller for PS4",
+      "lang": "en",
+      "mode": "bm25",
+      "n_expected": 911,
+      "precision@10": 0.9,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "BRHE Wireless Controller for PS4-"
+    },
+    {
+      "intent": "wireless controller for PS4",
+      "lang": "en",
+      "mode": "hybrid",
+      "n_expected": 911,
+      "precision@10": 0.8,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "DualShock 4 Wireless Controller for Playstation 4 Red Magma Ps4"
+    },
+    {
+      "intent": "wireless controller for PS4",
+      "lang": "fr",
+      "mode": "vector",
+      "n_expected": 911,
+      "precision@10": 0.1,
+      "hit@10": 1.0,
+      "mrr@10": 0.25,
+      "top": "TNTi\u2122 Playstation 4 Dust Defender Kit"
+    },
+    {
+      "intent": "wireless controller for PS4",
+      "lang": "fr",
+      "mode": "bm25",
+      "n_expected": 911,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": "Nintendo Manette Sans Fil Bleue Pour Wii Motion Plus Inclu - Officielle"
+    },
+    {
+      "intent": "wireless controller for PS4",
+      "lang": "fr",
+      "mode": "hybrid",
+      "n_expected": 911,
+      "precision@10": 0.1,
+      "hit@10": 1.0,
+      "mrr@10": 0.125,
+      "top": "Official Sony Playstation Wireless Stereo Headset 2.0 for PS4 PS3 PS Vita"
+    },
+    {
+      "intent": "wireless controller for PS4",
+      "lang": "ar",
+      "mode": "vector",
+      "n_expected": 911,
+      "precision@10": 0.2,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "SADES PS4 Controller"
+    },
+    {
+      "intent": "wireless controller for PS4",
+      "lang": "ar",
+      "mode": "bm25",
+      "n_expected": 911,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": "PS4 Stand Cooling Fan for PS4 Slim/PS4 Pro/PlayStation 4, PS4 Stand Vertical Sta"
+    },
+    {
+      "intent": "wireless controller for PS4",
+      "lang": "ar",
+      "mode": "hybrid",
+      "n_expected": 911,
+      "precision@10": 0.1,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "SADES PS4 Controller"
+    },
+    {
+      "intent": "gaming headset with microphone",
+      "lang": "en",
+      "mode": "vector",
+      "n_expected": 4833,
+      "precision@10": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Mictech G9000 Stereo Gaming Headphone Headset 7.1 surround sound headset with Mi"
+    },
+    {
+      "intent": "gaming headset with microphone",
+      "lang": "en",
+      "mode": "bm25",
+      "n_expected": 4833,
+      "precision@10": 0.9,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Microphone for Logitech G733 Lightspeed Wireless Gaming Headset (Mic Purple)"
+    },
+    {
+      "intent": "gaming headset with microphone",
+      "lang": "en",
+      "mode": "hybrid",
+      "n_expected": 4833,
+      "precision@10": 0.9,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Linkstyle Wired Gaming Headset with Microphone, Noise Cancelling PC Gaming Heads"
+    },
+    {
+      "intent": "gaming headset with microphone",
+      "lang": "fr",
+      "mode": "vector",
+      "n_expected": 4833,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": "Arcade Fighter Micro"
+    },
+    {
+      "intent": "gaming headset with microphone",
+      "lang": "fr",
+      "mode": "bm25",
+      "n_expected": 4833,
+      "precision@10": 0.2,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Official Sony Playstation Wireless Stereo Headset 2.0 for PS4 PS3 PS Vita"
+    },
+    {
+      "intent": "gaming headset with microphone",
+      "lang": "fr",
+      "mode": "hybrid",
+      "n_expected": 4833,
+      "precision@10": 0.2,
+      "hit@10": 1.0,
+      "mrr@10": 0.25,
+      "top": "Micro-casque pour PS3 et Xbox 360 - Ear Force PX5"
+    },
+    {
+      "intent": "gaming headset with microphone",
+      "lang": "ar",
+      "mode": "vector",
+      "n_expected": 4833,
+      "precision@10": 0.1,
+      "hit@10": 1.0,
+      "mrr@10": 0.1,
+      "top": "\u30b2\u30fc\u30e0\u30dc\u30fc\u30a4\u30df\u30af\u30ed\u5c02\u7528 \u753b\u9762\u4fdd\u8b77\u30d5\u30a3\u30eb\u30e0micro"
+    },
+    {
+      "intent": "gaming headset with microphone",
+      "lang": "ar",
+      "mode": "bm25",
+      "n_expected": 4833,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": null
+    },
+    {
+      "intent": "gaming headset with microphone",
+      "lang": "ar",
+      "mode": "hybrid",
+      "n_expected": 4833,
+      "precision@10": 0.1,
+      "hit@10": 1.0,
+      "mrr@10": 0.1,
+      "top": "\u30b2\u30fc\u30e0\u30dc\u30fc\u30a4\u30df\u30af\u30ed\u5c02\u7528 \u753b\u9762\u4fdd\u8b77\u30d5\u30a3\u30eb\u30e0micro"
+    },
+    {
+      "intent": "racing steering wheel",
+      "lang": "en",
+      "mode": "vector",
+      "n_expected": 565,
+      "precision@10": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "\u3010Upgraded\u3011YUYIU- Racing Steering Wheel with Paddles Shifter/Pedals and Vibration"
+    },
+    {
+      "intent": "racing steering wheel",
+      "lang": "en",
+      "mode": "bm25",
+      "n_expected": 565,
+      "precision@10": 0.5,
+      "hit@10": 1.0,
+      "mrr@10": 0.5,
+      "top": "GTR Simulator GS Model Steering Wheel Stand - Racing Simulator Cockpit Gaming St"
+    },
+    {
+      "intent": "racing steering wheel",
+      "lang": "en",
+      "mode": "hybrid",
+      "n_expected": 565,
+      "precision@10": 0.8,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "PXN V900 PC Gaming Racing Steering Wheel, Universal Usb Car Sim 270/900 degree R"
+    },
+    {
+      "intent": "racing steering wheel",
+      "lang": "fr",
+      "mode": "vector",
+      "n_expected": 565,
+      "precision@10": 0.4,
+      "hit@10": 1.0,
+      "mrr@10": 0.25,
+      "top": "Pro Pedals Software Bundle with Around The World in 80 Flights and Wellington"
+    },
+    {
+      "intent": "racing steering wheel",
+      "lang": "fr",
+      "mode": "bm25",
+      "n_expected": 565,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": "ROCK THUNDER GUITAR FOR WII GUITAR HERO AND ROCK BAND"
+    },
+    {
+      "intent": "racing steering wheel",
+      "lang": "fr",
+      "mode": "hybrid",
+      "n_expected": 565,
+      "precision@10": 0.2,
+      "hit@10": 1.0,
+      "mrr@10": 0.1111111111111111,
+      "top": "ProTubeVR ProSabre Oculus RiftS Quest avec Coupelles Classiques Grises"
+    },
+    {
+      "intent": "racing steering wheel",
+      "lang": "ar",
+      "mode": "vector",
+      "n_expected": 565,
+      "precision@10": 0.3,
+      "hit@10": 1.0,
+      "mrr@10": 0.5,
+      "top": "JAMSWALL Game Controller"
+    },
+    {
+      "intent": "racing steering wheel",
+      "lang": "ar",
+      "mode": "bm25",
+      "n_expected": 565,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": null
+    },
+    {
+      "intent": "racing steering wheel",
+      "lang": "ar",
+      "mode": "hybrid",
+      "n_expected": 565,
+      "precision@10": 0.3,
+      "hit@10": 1.0,
+      "mrr@10": 0.5,
+      "top": "JAMSWALL Game Controller"
+    },
+    {
+      "intent": "football game",
+      "lang": "en",
+      "mode": "vector",
+      "n_expected": 737,
+      "precision@10": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Pure Futbol: Authentic Soccer"
+    },
+    {
+      "intent": "football game",
+      "lang": "en",
+      "mode": "bm25",
+      "n_expected": 737,
+      "precision@10": 0.5,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "FIFA Soccer 13 [Download]"
+    },
+    {
+      "intent": "football game",
+      "lang": "en",
+      "mode": "hybrid",
+      "n_expected": 737,
+      "precision@10": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Fifa 2001 Major League Soccer"
+    },
+    {
+      "intent": "football game",
+      "lang": "fr",
+      "mode": "vector",
+      "n_expected": 737,
+      "precision@10": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Football Manager 2007 (PC CD)"
+    },
+    {
+      "intent": "football game",
+      "lang": "fr",
+      "mode": "bm25",
+      "n_expected": 737,
+      "precision@10": 0.2,
+      "hit@10": 1.0,
+      "mrr@10": 0.1111111111111111,
+      "top": "Microsoft Xbox 360 4GB + Peggle 2"
+    },
+    {
+      "intent": "football game",
+      "lang": "fr",
+      "mode": "hybrid",
+      "n_expected": 737,
+      "precision@10": 0.9,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Family Fun Football - Nintendo Wii"
+    },
+    {
+      "intent": "football game",
+      "lang": "ar",
+      "mode": "vector",
+      "n_expected": 737,
+      "precision@10": 0.7,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "FIFA 16 (PC DVD)"
+    },
+    {
+      "intent": "football game",
+      "lang": "ar",
+      "mode": "bm25",
+      "n_expected": 737,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": null
+    },
+    {
+      "intent": "football game",
+      "lang": "ar",
+      "mode": "hybrid",
+      "n_expected": 737,
+      "precision@10": 0.7,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "FIFA 16 (PC DVD)"
+    },
+    {
+      "intent": "protective case for Nintendo Switch",
+      "lang": "en",
+      "mode": "vector",
+      "n_expected": 6625,
+      "precision@10": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Dingsun Carrying Case for Nintendo Switch Protection Kit for Nintendo Switch wit"
+    },
+    {
+      "intent": "protective case for Nintendo Switch",
+      "lang": "en",
+      "mode": "bm25",
+      "n_expected": 6625,
+      "precision@10": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "For Nintendo Switch, Carrying Storage Case, Protective Hard Messenger Bag"
+    },
+    {
+      "intent": "protective case for Nintendo Switch",
+      "lang": "en",
+      "mode": "hybrid",
+      "n_expected": 6625,
+      "precision@10": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Carrying Case for Nintendo Switch,Professional Switch Protective Case Ultra Slim"
+    },
+    {
+      "intent": "protective case for Nintendo Switch",
+      "lang": "fr",
+      "mode": "vector",
+      "n_expected": 6625,
+      "precision@10": 0.8,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Protective Case for Nintendo Switch, Silicone Rubber Cover Soft TPU Full-Body Sh"
+    },
+    {
+      "intent": "protective case for Nintendo Switch",
+      "lang": "fr",
+      "mode": "bm25",
+      "n_expected": 6625,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": "Housse sacoche en n\u00e9opr\u00e8ne pour console Nintendo 3DS, NEW, XL, DSI. Mod\u00e8le BILL "
+    },
+    {
+      "intent": "protective case for Nintendo Switch",
+      "lang": "fr",
+      "mode": "hybrid",
+      "n_expected": 6625,
+      "precision@10": 0.4,
+      "hit@10": 1.0,
+      "mrr@10": 0.5,
+      "top": "Housse sacoche en n\u00e9opr\u00e8ne pour console Nintendo 3DS, NEW, XL, DSI. Mod\u00e8le BILL "
+    },
+    {
+      "intent": "protective case for Nintendo Switch",
+      "lang": "ar",
+      "mode": "vector",
+      "n_expected": 6625,
+      "precision@10": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Carry Case for Nintendo Switch"
+    },
+    {
+      "intent": "protective case for Nintendo Switch",
+      "lang": "ar",
+      "mode": "bm25",
+      "n_expected": 6625,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": null
+    },
+    {
+      "intent": "protective case for Nintendo Switch",
+      "lang": "ar",
+      "mode": "hybrid",
+      "n_expected": 6625,
+      "precision@10": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Carry Case for Nintendo Switch"
+    },
+    {
+      "intent": "gaming mouse",
+      "lang": "en",
+      "mode": "vector",
+      "n_expected": 3272,
+      "precision@10": 0.9,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "WEEMSBOX Gaming Mouse Wired, PC Computer Mice with 7 RGB Backlit Modes, Gamer Co"
+    },
+    {
+      "intent": "gaming mouse",
+      "lang": "en",
+      "mode": "bm25",
+      "n_expected": 3272,
+      "precision@10": 0.7,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Fishlor Wireless Mouse, Portable 2.4G Optical Wireless Mouse Adjustable DPI USB "
+    },
+    {
+      "intent": "gaming mouse",
+      "lang": "en",
+      "mode": "hybrid",
+      "n_expected": 3272,
+      "precision@10": 0.9,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Gaming Mouse, USB Wired Gaming Mice with DPI, Ergonomic Gaming Mouse for Compute"
+    },
+    {
+      "intent": "gaming mouse",
+      "lang": "fr",
+      "mode": "vector",
+      "n_expected": 3272,
+      "precision@10": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Ceenwes Wired Gaming Mouse for Computer Accessories"
+    },
+    {
+      "intent": "gaming mouse",
+      "lang": "fr",
+      "mode": "bm25",
+      "n_expected": 3272,
+      "precision@10": 0.1,
+      "hit@10": 1.0,
+      "mrr@10": 0.3333333333333333,
+      "top": "GRAN TURISMO SPORT PSH - PS4"
+    },
+    {
+      "intent": "gaming mouse",
+      "lang": "fr",
+      "mode": "hybrid",
+      "n_expected": 3272,
+      "precision@10": 0.5,
+      "hit@10": 1.0,
+      "mrr@10": 0.5,
+      "top": "FELICON Mechanical Feeling Gaming Keyboard and Mouse Mousepad Combo,104 Keys Rai"
+    },
+    {
+      "intent": "gaming mouse",
+      "lang": "ar",
+      "mode": "vector",
+      "n_expected": 3272,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": "Bird's Town"
+    },
+    {
+      "intent": "gaming mouse",
+      "lang": "ar",
+      "mode": "bm25",
+      "n_expected": 3272,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": null
+    },
+    {
+      "intent": "gaming mouse",
+      "lang": "ar",
+      "mode": "hybrid",
+      "n_expected": 3272,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": "Bird's Town"
+    },
+    {
+      "intent": "mechanical keyboard",
+      "lang": "en",
+      "mode": "vector",
+      "n_expected": 3328,
+      "precision@10": 0.9,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Mechanical Gaming Keyboard - MK1 RED LED Backlit Mechanical Keyboards - Small Co"
+    },
+    {
+      "intent": "mechanical keyboard",
+      "lang": "en",
+      "mode": "bm25",
+      "n_expected": 3328,
+      "precision@10": 0.9,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "co2CREA Hard Case Replacement for Logitech G713 Wired G715 Wireless Mechanical G"
+    },
+    {
+      "intent": "mechanical keyboard",
+      "lang": "en",
+      "mode": "hybrid",
+      "n_expected": 3328,
+      "precision@10": 0.9,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "EagleTec KG061-BR Blue LED Backlit Mechanical Gaming Keyboard Low Profile Mechan"
+    },
+    {
+      "intent": "mechanical keyboard",
+      "lang": "fr",
+      "mode": "vector",
+      "n_expected": 3328,
+      "precision@10": 0.9,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "SteelSeries Mechanical Gaming Keyboard"
+    },
+    {
+      "intent": "mechanical keyboard",
+      "lang": "fr",
+      "mode": "bm25",
+      "n_expected": 3328,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": "ROCK THUNDER GUITAR FOR WII GUITAR HERO AND ROCK BAND"
+    },
+    {
+      "intent": "mechanical keyboard",
+      "lang": "fr",
+      "mode": "hybrid",
+      "n_expected": 3328,
+      "precision@10": 0.7,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Mechanical Gaming Keyboard, Turbot RGB Backlit 104-Key Wired Ergonomic Keyboard "
+    },
+    {
+      "intent": "mechanical keyboard",
+      "lang": "ar",
+      "mode": "vector",
+      "n_expected": 3328,
+      "precision@10": 0.1,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "SteelSeries Mechanical Gaming Keyboard"
+    },
+    {
+      "intent": "mechanical keyboard",
+      "lang": "ar",
+      "mode": "bm25",
+      "n_expected": 3328,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": null
+    },
+    {
+      "intent": "mechanical keyboard",
+      "lang": "ar",
+      "mode": "hybrid",
+      "n_expected": 3328,
+      "precision@10": 0.1,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "SteelSeries Mechanical Gaming Keyboard"
+    },
+    {
+      "intent": "charging station for controllers",
+      "lang": "en",
+      "mode": "vector",
+      "n_expected": 3490,
+      "precision@10": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Controller Charging Dock Stand Station for Nintendo Switch Charger Base Station"
+    },
+    {
+      "intent": "charging station for controllers",
+      "lang": "en",
+      "mode": "bm25",
+      "n_expected": 3490,
+      "precision@10": 0.9,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "YU33 Controller Charging Station Works with P-5 Controller, Dual-use Docking Cha"
+    },
+    {
+      "intent": "charging station for controllers",
+      "lang": "en",
+      "mode": "hybrid",
+      "n_expected": 3490,
+      "precision@10": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "YU33 Controller Charging Station Works with P-5 Controller, Dual-use Docking Cha"
+    },
+    {
+      "intent": "charging station for controllers",
+      "lang": "fr",
+      "mode": "vector",
+      "n_expected": 3490,
+      "precision@10": 0.8,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Agoz CAMO Tactical Charging Station, Controller Charger Dock Stand with LED Indi"
+    },
+    {
+      "intent": "charging station for controllers",
+      "lang": "fr",
+      "mode": "bm25",
+      "n_expected": 3490,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": "ROCK THUNDER GUITAR FOR WII GUITAR HERO AND ROCK BAND"
+    },
+    {
+      "intent": "charging station for controllers",
+      "lang": "fr",
+      "mode": "hybrid",
+      "n_expected": 3490,
+      "precision@10": 0.6,
+      "hit@10": 1.0,
+      "mrr@10": 0.5,
+      "top": "Insignia\u2122 - Charge Station for New Nintendo 3DS XL - Black"
+    },
+    {
+      "intent": "charging station for controllers",
+      "lang": "ar",
+      "mode": "vector",
+      "n_expected": 3490,
+      "precision@10": 0.1,
+      "hit@10": 1.0,
+      "mrr@10": 0.1111111111111111,
+      "top": "OUBANG Wireless Controller"
+    },
+    {
+      "intent": "charging station for controllers",
+      "lang": "ar",
+      "mode": "bm25",
+      "n_expected": 3490,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": null
+    },
+    {
+      "intent": "charging station for controllers",
+      "lang": "ar",
+      "mode": "hybrid",
+      "n_expected": 3490,
+      "precision@10": 0.1,
+      "hit@10": 1.0,
+      "mrr@10": 0.1111111111111111,
+      "top": "OUBANG Wireless Controller"
+    },
+    {
+      "intent": "dance game",
+      "lang": "en",
+      "mode": "vector",
+      "n_expected": 478,
+      "precision@10": 0.8,
+      "hit@10": 1.0,
+      "mrr@10": 0.5,
+      "top": "American Idol"
+    },
+    {
+      "intent": "dance game",
+      "lang": "en",
+      "mode": "bm25",
+      "n_expected": 478,
+      "precision@10": 0.9,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Just Dance 2017 - Nintendo Switch"
+    },
+    {
+      "intent": "dance game",
+      "lang": "en",
+      "mode": "hybrid",
+      "n_expected": 478,
+      "precision@10": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Dance Dance Revolution Hottest Party - Software Only - Nintendo Wii"
+    },
+    {
+      "intent": "dance game",
+      "lang": "fr",
+      "mode": "vector",
+      "n_expected": 478,
+      "precision@10": 0.4,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Dance Central 2 Nla"
+    },
+    {
+      "intent": "dance game",
+      "lang": "fr",
+      "mode": "bm25",
+      "n_expected": 478,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": "Microsoft Xbox 360 4GB + Peggle 2"
+    },
+    {
+      "intent": "dance game",
+      "lang": "fr",
+      "mode": "hybrid",
+      "n_expected": 478,
+      "precision@10": 0.3,
+      "hit@10": 1.0,
+      "mrr@10": 0.3333333333333333,
+      "top": "Might and Magic Heroes VI Danse Macabre Adventure Pack [Download]"
+    },
+    {
+      "intent": "dance game",
+      "lang": "ar",
+      "mode": "vector",
+      "n_expected": 478,
+      "precision@10": 0.4,
+      "hit@10": 1.0,
+      "mrr@10": 0.16666666666666666,
+      "top": "Breakthru Nintendo Game"
+    },
+    {
+      "intent": "dance game",
+      "lang": "ar",
+      "mode": "bm25",
+      "n_expected": 478,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": null
+    },
+    {
+      "intent": "dance game",
+      "lang": "ar",
+      "mode": "hybrid",
+      "n_expected": 478,
+      "precision@10": 0.4,
+      "hit@10": 1.0,
+      "mrr@10": 0.16666666666666666,
+      "top": "Breakthru Nintendo Game"
+    },
+    {
+      "intent": "virtual reality headset",
+      "lang": "en",
+      "mode": "vector",
+      "n_expected": 418,
+      "precision@10": 0.8,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Oculus Rift - Virtual Reality Headset + $100 Amazon Gift Card"
+    },
+    {
+      "intent": "virtual reality headset",
+      "lang": "en",
+      "mode": "bm25",
+      "n_expected": 418,
+      "precision@10": 0.4,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Virtual Reality Headset with Built-In Headphones"
+    },
+    {
+      "intent": "virtual reality headset",
+      "lang": "en",
+      "mode": "hybrid",
+      "n_expected": 418,
+      "precision@10": 0.5,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "top": "Virtual Reality Headset with Built-In Headphones"
+    },
+    {
+      "intent": "virtual reality headset",
+      "lang": "fr",
+      "mode": "vector",
+      "n_expected": 418,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": "KIXAR VR Hard Carrying Case"
+    },
+    {
+      "intent": "virtual reality headset",
+      "lang": "fr",
+      "mode": "bm25",
+      "n_expected": 418,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": "Official Sony Playstation Wireless Stereo Headset 2.0 for PS4 PS3 PS Vita"
+    },
+    {
+      "intent": "virtual reality headset",
+      "lang": "fr",
+      "mode": "hybrid",
+      "n_expected": 418,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": "Bioworld Merchandising - Sonic The Hedgehog casque audio gaming 3D Blue"
+    },
+    {
+      "intent": "virtual reality headset",
+      "lang": "ar",
+      "mode": "vector",
+      "n_expected": 418,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": "WII MOTION SENSING REMOTE BUNDLE"
+    },
+    {
+      "intent": "virtual reality headset",
+      "lang": "ar",
+      "mode": "bm25",
+      "n_expected": 418,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": null
+    },
+    {
+      "intent": "virtual reality headset",
+      "lang": "ar",
+      "mode": "hybrid",
+      "n_expected": 418,
+      "precision@10": 0.0,
+      "hit@10": 0.0,
+      "mrr@10": 0.0,
+      "top": "WII MOTION SENSING REMOTE BUNDLE"
+    }
+  ]
+}

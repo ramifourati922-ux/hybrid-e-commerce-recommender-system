@@ -808,7 +808,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 app = [
     { name = "altair", specifier = ">=5" },
-    { name = "streamlit", specifier = ">=1.36" },
+    { name = "streamlit", specifier = ">=1.50" },
 ]
 dev = [
     { name = "httpx", specifier = ">=0.27" },

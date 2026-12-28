@@ -46,6 +46,10 @@ def stage(name: str) -> None:
         from recsys.pipeline.build import demo
 
         demo()
+    elif name == "space":
+        from recsys.pipeline.build import space
+
+        space()
     elif name == "search-eval":
         from recsys.pipeline.search_eval import main
 
@@ -84,6 +88,7 @@ ALL = [
     "search-eval",
     "latency",
     "demo",
+    "space",
 ]
 OTHER = ["tune-als", "tune-bpr", "tune-knn", "tune-semantic", "serve", "app", "mlflow", "check"]
 

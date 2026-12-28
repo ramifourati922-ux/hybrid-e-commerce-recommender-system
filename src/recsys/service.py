@@ -28,6 +28,8 @@ class Recommender:
     def __init__(self, bundle: Bundle, encoder: TextEncoder | None = None) -> None:
         self.b = bundle
         self.titles = bundle.items.title.to_numpy()
+        # A few products are titled "." or "A": they match any off-topic query equally badly.
+        self.unsearchable = bundle.items.title.str.len().to_numpy() < 3
         self.item_of = {a: i for i, a in enumerate(bundle.items.item_id)}
         self.records: list[dict[str, Any]] = [
             {str(k): v for k, v in r.items()}
@@ -127,11 +129,12 @@ class Recommender:
         rankings = []
         if mode in ("vector", "hybrid"):
             assert self.encoder is not None
-            q = self.b.stage.semantic.center(self.encoder.query(query))[None].astype(np.float32)
-            s, idx = self.index.search(q, k if mode == "vector" else pool)
+            sims = self.b.stage.semantic.query_scores(self.encoder.query(query))[None]
+            sims[:, self.unsearchable] = -np.inf
+            items, val = top_k(sims, k if mode == "vector" else pool)
             if mode == "vector":
-                return idx[0], s[0]
-            rankings.append(idx[0])
+                return items[0], val[0]
+            rankings.append(items[0])
         items, val = top_k(self.b.bm25.score(query)[None], k if mode == "bm25" else pool)
         ok = val[0] > 0
         if mode == "bm25":

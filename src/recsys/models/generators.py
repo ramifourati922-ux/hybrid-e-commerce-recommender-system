@@ -251,7 +251,11 @@ class Semantic:
     """Cosine between item text embeddings and the recency-weighted mean of the user's items."""
 
     def __init__(
-        self, emb: np.ndarray, half_life_days: float = PROFILE_HALF_LIFE_DAYS, mean: np.ndarray | None = None
+        self,
+        emb: np.ndarray,
+        half_life_days: float = PROFILE_HALF_LIFE_DAYS,
+        mean: np.ndarray | None = None,
+        norm: np.ndarray | None = None,
     ) -> None:
         """With `mean`, `emb` is taken as already centred (the form saved in the model bundle)."""
         self.half_life = half_life_days
@@ -259,10 +263,19 @@ class Semantic:
         # e5 vectors share a large common direction; removing it spreads the similarities out.
         self.mean = emb.mean(0) if mean is None else mean
         self.emb = self.center(emb) if mean is None else emb
+        self.norm = np.linalg.norm(emb - self.mean, axis=1) if norm is None else norm
 
     def center(self, v: np.ndarray) -> np.ndarray:
         v = v - self.mean
         return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
+
+    def query_scores(self, q: np.ndarray) -> np.ndarray:
+        """Item scores for a text query, in the order given by the original (not centred) e5 vectors.
+
+        raw = norm * centred + mean, and mean . q is the same for every item, so it can be dropped.
+        Centring helps item-to-item similarity but hurts queries (measured: see the README).
+        """
+        return self.norm * (self.emb @ q)
 
     def profiles(self, hist: Histories) -> np.ndarray:
         p = np.asarray(hist.weights(self.half_life) @ self.emb, dtype=np.float32)

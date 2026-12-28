@@ -73,3 +73,10 @@ def test_top_k_and_seen_mask():
     h = Histories.from_lists([[1, 2]], 0, 4)
     repeatable = np.array([False, False, True, False])
     assert np.isfinite(mask_seen(s.copy(), h, repeatable)).tolist() == [[True, False, True, False]]
+
+
+def test_query_scores_keep_the_raw_embedding_order(shop):
+    raw = shop[2]
+    q = np.array([0.1, 0.9, -0.2, 0.3], dtype=np.float32)
+    order = np.argsort(-Semantic(raw).query_scores(q), kind="stable")
+    np.testing.assert_array_equal(order, np.argsort(-(raw @ q), kind="stable"))

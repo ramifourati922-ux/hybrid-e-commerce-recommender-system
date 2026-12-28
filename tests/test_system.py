@@ -5,8 +5,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from recsys.bundle import Bundle
-from recsys.config import DAY
+from recsys.config import DAY, ROOT
 from recsys.data.split import Histories, eval_set
+from recsys.explain import pick_source
 from recsys.models.hybrid import FEATURES, SOURCES, CandidateStage, Ranker
 from recsys.models.postprocess import Rules, select
 from recsys.pipeline.build import make_bundle
@@ -40,13 +41,18 @@ def ranker(shop, stage):
 
 
 @pytest.fixture(scope="module")
-def rec(shop, ranker, tmp_path_factory):
+def bundle_path(shop, ranker, tmp_path_factory):
     log, items, emb = shop
     ids = np.array([f"U{u:03d}" for u in range(log.n_users)])
     b = make_bundle(log, items, emb, ids, CUT, CUT + 100 * DAY, PARAMS, ranker, Rules(), "test", k_core=2)
     path = tmp_path_factory.mktemp("bundle")
     b.save(path)
-    return Recommender(Bundle.load(path))  # goes through save/load on purpose
+    return path
+
+
+@pytest.fixture(scope="module")
+def rec(bundle_path):
+    return Recommender(Bundle.load(bundle_path))  # goes through save/load on purpose
 
 
 @pytest.fixture(scope="module")
@@ -183,6 +189,17 @@ def test_reasons_are_faithful(rec, stage):
                     assert rec.b.stage.knn.sim[ref, i] > 0  # and is linked to the recommendation
 
 
+def test_reason_choice_by_hand():
+    x, shap = np.ones(len(FEATURES)), np.zeros(len(FEATURES) + 1)
+    shap[F["trending_score"]] = 1.0
+    shap[F["knn_score"]] = 0.3
+    assert pick_source(x, shap) == "knn"  # material personal reason
+    shap[F["knn_score"]] = 0.1
+    assert pick_source(x, shap) == "trending"  # too weak to be the honest reason
+    shap[F["knn_score"]], x[F["knn_rr"]] = 5.0, 0.0
+    assert pick_source(x, shap) == "trending"  # kNN did not retrieve the item
+
+
 # -- bundle, search ---------------------------------------------------------------------------------
 
 
@@ -233,3 +250,22 @@ def test_api_feedback(client):
     assert client.post("/feedback", json=ok).json() == {"stored": 1}
     assert client.post("/feedback", json={**ok, "event": "stare"}).status_code == 422
     assert client.post("/feedback", json={**ok, "item_id": "nope"}).status_code == 404
+
+
+# -- demo app ---------------------------------------------------------------------------------------
+
+
+def test_every_app_page_renders_and_clicks_adapt(bundle_path, monkeypatch, tmp_path):
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.setenv("RECSYS_BUNDLE", str(bundle_path))
+    monkeypatch.setattr("recsys.service.MODEL_CACHE", tmp_path)  # toy vectors: keyword search only
+    at = AppTest.from_file(str(ROOT / "app" / "streamlit_app.py"), default_timeout=60).run()
+    for page in at.sidebar.radio[0].options:
+        at.sidebar.radio[0].set_value(page).run()
+        assert not at.exception, (page, at.exception)
+        assert at.header
+    at.sidebar.radio[0].set_value("Cold start").run()
+    at.button[0].click().run()
+    assert not at.exception and len(at.session_state.clicks) == 1
+    assert "You viewed" in [s.value for s in at.subheader]

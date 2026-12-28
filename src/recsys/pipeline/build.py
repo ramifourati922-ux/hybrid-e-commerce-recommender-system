@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -11,7 +13,7 @@ import pandas as pd
 import scipy.sparse as sp
 
 from recsys.bundle import MODELS, Bundle, latest
-from recsys.config import ARTIFACTS, DATA_CFG, PROCESSED, SEED
+from recsys.config import ARTIFACTS, DATA_CFG, PROCESSED, ROOT, SEED
 from recsys.data.prepare import item_text
 from recsys.data.split import Interactions, cutoffs
 from recsys.models.generators import Popularity
@@ -104,3 +106,32 @@ def demo(n_users: int = 150, n_items: int = 6000, out: Path | None = None) -> No
     small.save(out)
     size = sum(f.stat().st_size for f in out.iterdir()) / 1e6
     print(f"demo bundle: {len(users)} users, {len(keep)} items, {size:.1f} MB -> {out}")
+
+
+def space() -> None:
+    """Assemble the folder to upload to Hugging Face Spaces. Nothing is uploaded here."""
+    out = ARTIFACTS / "space"
+    ignore = shutil.ignore_patterns("__pycache__")
+    for name in ("src", "app", "reports"):
+        shutil.copytree(ROOT / name, out / name, dirs_exist_ok=True, ignore=ignore)
+    shutil.copytree(ARTIFACTS / "demo", out / "artifacts" / "demo", dirs_exist_ok=True)
+    for f in ("README.md", "Dockerfile"):
+        shutil.copy(ROOT / "deploy" / "spaces" / f, out / f)
+    export = [
+        "uv",
+        "export",
+        "--frozen",
+        "--no-default-groups",
+        "--group",
+        "app",
+        "--no-emit-project",
+        "--no-hashes",
+        "-o",
+        str(out / "requirements.txt"),
+    ]
+    subprocess.run(export, check=True, stdout=subprocess.DEVNULL, cwd=ROOT)
+    files = [f for f in out.rglob("*") if f.is_file()]
+    print(
+        f"{len(files)} files, {sum(f.stat().st_size for f in files) / 1e6:.1f} MB, largest "
+        f"{max(f.stat().st_size for f in files) / 1e6:.1f} MB -> {out}"
+    )
