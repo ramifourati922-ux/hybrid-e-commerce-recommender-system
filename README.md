@@ -16,7 +16,11 @@ them in about 40 ms (p95) on a laptop CPU. Built on 3.1 million real interaction
 
 ![Recommendations with reasons](docs/img/customer.png)
 
-*Demo link: to be added after deployment.*
+**Demo video** (1 min 12, with music): click the image to play it.
+
+[![Watch the demo video](docs/img/demo.jpg)](docs/demo.mp4)
+
+*Live demo link: to be added after deployment.*
 
 ## How it works
 
