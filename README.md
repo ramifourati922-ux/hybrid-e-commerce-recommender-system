@@ -139,7 +139,9 @@ uv run python tasks.py check    # ruff, mypy, pytest
 ```
 
 Each stage also runs alone: `download`, `prepare`, `embed`, `tune`, `train`, `evaluate`, `evaluate-llo`, `index`,
-`search-eval`, `latency`, `demo`, `space`. With Docker, after training: `docker compose up --build`.
+`search-eval`, `latency`, `demo`, `space`. With Docker, after training:
+`docker compose up --build` (API image 1.2 GB, app 1.4 GB). The API needs a minute or two to load the model from a
+Windows folder; `/health` answers once it is ready.
 
 | Endpoint | p50 | p95 |
 |---|---|---|
@@ -149,7 +151,8 @@ Each stage also runs alone: `download`, `prepare`, `embed`, `tune`, `train`, `ev
 | `GET /search?q=` | 17 ms | 19 ms |
 
 Also `POST /feedback` (stored in SQLite for the next retraining) and `GET /health`. Latency was measured one
-request at a time on an i9-11900H, not under load.
+request at a time on an i9-11900H, in process, not under load. In the Docker container, over HTTP, p95 for
+recommendations ranged from about 40 to 90 ms between runs on the same busy laptop.
 
 **Deploy the demo.** `tasks.py space` assembles an 11 MB folder with 150 anonymised customers and 6,000
 products. Steps are in [docs/deploy.md](docs/deploy.md).

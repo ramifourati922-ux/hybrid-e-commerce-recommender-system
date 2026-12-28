@@ -3,7 +3,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm 
 RUN useradd -m -u 1000 user
 WORKDIR /home/user/app
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --timeout 120 --retries 10 -r requirements.txt
 COPY --chown=user . .
 RUN chown user:user .
 USER user
