@@ -187,3 +187,8 @@ research and education only. See the [data card](docs/data_card.md).
 - **Session models** (GRU4Rec, SASRec) to use the order of clicks.
 - **Exploration** for new products, with logged probabilities so that later offline evaluation is unbiased.
 - Scheduled retraining from `/feedback`, with drift monitoring on trends.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). It does not cover the Amazon Reviews 2023 data, or the product
+images and titles visible in the screenshots, which belong to their owners.

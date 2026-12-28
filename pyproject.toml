@@ -2,6 +2,7 @@
 name = "hybrid-recsys"
 version = "1.0.0"
 description = "Two-stage hybrid e-commerce recommender: collaborative filtering + semantic embeddings + learning-to-rank"
+license = "MIT"
 requires-python = ">=3.11,<3.12"
 # Runtime only: what the API image needs. No PyTorch - the encoder runs on ONNX Runtime.
 dependencies = [
