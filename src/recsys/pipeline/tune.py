@@ -18,21 +18,21 @@ N_USERS = 3000  # warm validation users used to compare trials
 def space(trial, model: str) -> dict:
     if model == "als":
         return {
-            "factors": trial.suggest_categorical("factors", [32, 64, 128]),
+            "factors": trial.suggest_categorical("factors", [16, 32, 64, 128]),
             "reg": trial.suggest_float("reg", 1e-2, 50, log=True),
             "alpha": trial.suggest_float("alpha", 1.5, 60, log=True),
             "iterations": trial.suggest_int("iterations", 5, 20),
         }
     if model == "bpr":
         return {
-            "factors": trial.suggest_categorical("factors", [32, 64, 128]),
+            "factors": trial.suggest_categorical("factors", [16, 32, 64, 128]),
             "reg": trial.suggest_float("reg", 1e-4, 1e-1, log=True),
             "lr": trial.suggest_float("lr", 5e-3, 0.2, log=True),
             "iterations": trial.suggest_int("iterations", 20, 150),
         }
     if model == "knn":
         return {
-            "n_neighbours": trial.suggest_categorical("n_neighbours", [50, 100, 200, 400]),
+            "n_neighbours": trial.suggest_categorical("n_neighbours", [10, 25, 50, 100, 200]),
             "shrink": trial.suggest_float("shrink", 0.5, 100, log=True),
             "half_life_days": trial.suggest_float("half_life_days", 15, 2000, log=True),
         }

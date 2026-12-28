@@ -32,8 +32,19 @@ excluded from the user's recommendations, but it is neither a training signal no
 - k-core only selects the data used to *fit* collaborative models. It does not remove anyone from evaluation.
 - `average_rating`, `rating_number` and `Best Sellers Rank` in the item metadata were crawled in 2023 and
   summarise the test period. They are never used. Popularity and mean rating are recomputed before the cutoff.
-- `price` was also crawled in 2023 and has no history. It is used as a feature; this is a known, documented
-  imperfection.
+- `price` was crawled in 2023 too, and is **excluded from the re-ranker**. It was planned as a feature, and
+  ranked third in the first version. A check showed why: whether a price is *known* tells the model that
+  the item was still on sale at crawl time. At equal recent sales, items with a known price sold 2.1 to 2.6
+  times more in the test period than items without one:
+
+  | Sales in the last 90 days | Test sales / recent sales, price known | Price missing |
+  |---|---|---|
+  | 5–9 | 1.62 | 0.66 |
+  | 10–29 | 1.59 | 0.78 |
+  | 30–99 | 1.59 | 0.67 |
+  | 100+ | 1.41 | 0.54 |
+
+  In production, where the price at request time is known, it would be a legitimate feature.
 
 ## 3. Users and segments
 

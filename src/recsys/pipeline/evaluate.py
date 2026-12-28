@@ -104,6 +104,11 @@ def cold_items(stage: CandidateStage, recs: dict[str, np.ndarray], ev: EvalSet) 
         "n_users": len(rows),
         "share_of_all_targets": float(t.nnz / ev.targets.nnz),
     }
+    # New items are in the catalogue only because someone bought them later, so a model that favours them
+    # blindly would profit from how the dataset was built. This share shows whether that happens.
+    out["share_of_slots_to_new_items"] = {
+        n: float(is_new[r[:, :10][r[:, :10] >= 0]].mean()) for n, r in recs.items()
+    }
     out["end_to_end"] = {
         name: {f"recall@{k}": float(per_user_accuracy(r[rows], cold_t, k)["recall"].mean()) for k in KS}
         for name, r in recs.items()

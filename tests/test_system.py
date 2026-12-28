@@ -93,8 +93,7 @@ def test_feature_values_by_hand(shop, stage):
     assert (c.X[same, F["cat_share"]] == 1).all() and (c.X[~same, F["cat_share"]] == 0).all()
     assert (c.X[same, F["cat_days_since"]] == 10).all() and np.isnan(c.X[~same, F["cat_days_since"]]).all()
     assert (c.X[:, F["user_n"]] == 2).all() and (c.X[:, F["user_recency_days"]] == 10).all()
-    mean_paid = np.nanmean(stage.stats.price[[1, 5]])
-    np.testing.assert_allclose(c.X[:, F["price_ratio"]], stage.stats.price[c.item] / mean_paid, rtol=1e-5)
+    assert not [f for f in FEATURES if "price" in f]  # crawl-time price leaks the future
 
 
 def test_item_statistics_ignore_the_future(shop, stage):

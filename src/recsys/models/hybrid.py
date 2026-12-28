@@ -25,6 +25,8 @@ from recsys.models.generators import (
 )
 
 SOURCES = ("als", "knn", "semantic", "trending", "category")
+# No price: it was crawled in 2023 and a missing price reveals that an item had stopped selling by then,
+# which leaks the test period (see docs/evaluation.md).
 FEATURES = (
     *(f"{s}_score" for s in SOURCES),
     *(f"{s}_rr" for s in SOURCES),  # reciprocal rank inside the generator, 0 if not retrieved by it
@@ -35,14 +37,12 @@ FEATURES = (
     "trend_ratio",
     "item_age_days",
     "item_mean_rating",
-    "price_log",
-    "price_ratio",  # item price / mean price paid by the user
     "cat_share",  # share of the user's (recency-weighted) history in the item's category
     "cat_days_since",  # days since the user last bought in that category
     "user_n",
     "user_recency_days",
 )
-CHUNK = 128
+CHUNK = 64  # users scored at once; keeps peak memory near 1 GB with 4 workers
 
 
 @dataclass
@@ -53,7 +53,6 @@ class ItemStats:
     trend: np.ndarray
     age_days: np.ndarray
     mean_rating: np.ndarray
-    price: np.ndarray
     cat: np.ndarray
     cat_names: list[str]
     consumable: np.ndarray
@@ -75,7 +74,6 @@ class ItemStats:
             # An item never seen before the cutoff has age 0: its launch date may lie in the future.
             age_days=np.maximum(now - np.minimum(born, now), 0).astype(np.float32) / DAY,
             mean_rating=((rating_sum + 5 * prior) / (count + 5)).astype(np.float32),
-            price=items.price.to_numpy(dtype=np.float32),
             cat=codes.codes.to_numpy().astype(np.int32),
             cat_names=[str(c) for c in codes.categories],
             consumable=items.consumable.to_numpy(dtype=bool),
@@ -173,15 +171,8 @@ class CandidateStage:
         X[:, col["trend_ratio"]] = st.trend[item] / (st.count[item] + 1)
         X[:, col["item_age_days"]] = st.age_days[item]
         X[:, col["item_mean_rating"]] = st.mean_rating[item]
-        X[:, col["price_log"]] = np.log1p(st.price[item])  # NaN when unknown: LightGBM handles it
 
-        h_rows, h_price = hist.rows, st.price[hist.items]
-        priced = np.isfinite(h_price)
-        n_priced = np.bincount(h_rows[priced], minlength=n_users)
-        paid = np.bincount(h_rows[priced], weights=h_price[priced], minlength=n_users)
-        with np.errstate(invalid="ignore", divide="ignore"):
-            X[:, col["price_ratio"]] = st.price[item] / (paid / n_priced)[row]
-
+        h_rows = hist.rows
         shares = self.category.shares(hist)
         shares[hist.lengths == 0] = 0
         X[:, col["cat_share"]] = shares[row, st.cat[item]]
