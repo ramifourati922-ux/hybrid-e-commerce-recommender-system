@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import http.client
 import shutil
+import time
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -23,20 +26,40 @@ ENCODER_FILES = {
 }
 
 
-def fetch(path: Path, url: str) -> None:
-    """Download to a temporary name, then rename: a present file is always a complete file."""
+def fetch(path: Path, url: str, attempts: int = 8, wait: float = 2.0) -> None:
+    """Download to a temporary name, then rename: a present file is always a complete file.
+
+    A dropped connection resumes where it stopped instead of starting over.
+    """
     if path.exists():
         print(f"cached  {path.name}")
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".part")
-    with urllib.request.urlopen(url) as r, open(tmp, "wb") as f:
-        shutil.copyfileobj(r, f, 1 << 20)
-        expected = r.headers.get("Content-Length")
-    if expected and tmp.stat().st_size != int(expected):
-        raise OSError(f"incomplete download: {path.name}")
-    tmp.rename(path)
-    print(f"fetched {path.name} ({path.stat().st_size / 1e6:.0f} MB)")
+    for attempt in range(attempts):
+        have = tmp.stat().st_size if tmp.exists() else 0
+        request = urllib.request.Request(url, headers={"Range": f"bytes={have}-"} if have else {})
+        try:
+            with urllib.request.urlopen(request, timeout=60) as r:
+                resumed = r.status == 206  # a server that ignores Range sends the whole file again
+                total = int(r.headers["Content-Length"]) + (have if resumed else 0)
+                with open(tmp, "ab" if resumed else "wb") as f:
+                    shutil.copyfileobj(r, f, 1 << 20)
+            if tmp.stat().st_size == total:
+                tmp.rename(path)
+                print(f"fetched {path.name} ({path.stat().st_size / 1e6:.0f} MB)", flush=True)
+                return
+        except urllib.error.HTTPError as e:
+            if e.code == 416:  # the partial file does not match the remote one: start again
+                tmp.unlink(missing_ok=True)
+            elif e.code < 500 and e.code != 429:
+                raise
+        except (OSError, http.client.HTTPException) as e:
+            print(f"  {path.name}: {e}", flush=True)
+        done = tmp.stat().st_size / 1e6 if tmp.exists() else 0
+        print(f"  {path.name}: interrupted at {done:.0f} MB, attempt {attempt + 1}/{attempts}", flush=True)
+        time.sleep(wait)
+    raise OSError(f"incomplete download: {path.name}")
 
 
 def main(encoder_only: bool = False) -> None:
