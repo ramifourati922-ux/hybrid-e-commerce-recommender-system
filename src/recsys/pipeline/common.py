@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -16,7 +16,7 @@ from recsys.config import ARTIFACTS, PROCESSED, ROOT
 from recsys.data.split import EvalSet, Histories, Interactions
 from recsys.evaluation.metrics import per_user_accuracy
 from recsys.models.generators import mask_seen, top_k
-from recsys.models.hybrid import CandidateStage, Ranker, parallel_map
+from recsys.models.hybrid import Candidates, CandidateStage, Ranker, final_scores, parallel_map
 from recsys.models.postprocess import Rules, select
 
 PARAMS = ARTIFACTS / "params"
@@ -56,32 +56,30 @@ def ndcg10(recs: np.ndarray, ev: EvalSet) -> float:
     return float(per_user_accuracy(recs, ev.targets, 10)["ndcg"].mean())
 
 
-def rank_lists(
+def ranked(
     stage: CandidateStage,
+    cand: Candidates,
     ranker: Ranker,
-    hist: Histories,
     k: int,
-    rules: Rules | None,
-    allowed: np.ndarray | None = None,
+    rules: Sequence[Rules | None],
     columns: np.ndarray | None = None,
-) -> np.ndarray:
-    """Full two-stage recommendation for many users; rules=None returns the raw re-ranked top k."""
-
-    def one(_: int, h: Histories) -> np.ndarray:
-        cand = stage.candidates(h, stage.scores(h, allowed))
-        out = np.full((len(h), k), -1)
-        keep = np.ones(len(cand.row), dtype=bool)
-        X = cand.X
-        if columns is not None:
-            X, keep = ablate(X, columns)
-        row, item = cand.row[keep], cand.item[keep]
-        s = ranker.predict(X[keep])
-        bounds = np.searchsorted(row, np.arange(len(h) + 1))
-        for u in range(len(h)):
-            a, b = bounds[u], bounds[u + 1]
-            if a == b:
-                continue
-            if rules is None:
+) -> list[np.ndarray]:
+    """Re-rank one batch of candidates; one top-k array per entry of `rules` (None = no post-processing)."""
+    keep = np.ones(len(cand.row), dtype=bool)
+    X = cand.X
+    if columns is not None:
+        X, keep = ablate(X, columns)
+    row, item = cand.row[keep], cand.item[keep]
+    s = final_scores(ranker, X[keep])
+    bounds = np.searchsorted(row, np.arange(cand.n_users + 1))
+    is_new = stage.stats.count == 0
+    out = [np.full((cand.n_users, k), -1) for _ in rules]
+    for u in range(cand.n_users):
+        a, b = bounds[u], bounds[u + 1]
+        if a == b:
+            continue
+        for o, r in zip(out, rules, strict=True):
+            if r is None:
                 pos = np.argsort(-s[a:b], kind="stable")[:k]
             else:
                 pos = select(
@@ -90,13 +88,28 @@ def rank_lists(
                     stage.semantic.emb,
                     stage.stats.cat,
                     k,
-                    rules,
-                    is_new=stage.stats.count == 0,
+                    r,
+                    is_new=is_new,
                 )
-            out[u, : len(pos)] = item[a:b][pos]
-        return out
+            o[u, : len(pos)] = item[a:b][pos]
+    return out
 
-    return np.concatenate(parallel_map(one, hist))
+
+def rank_lists(
+    stage: CandidateStage,
+    ranker: Ranker,
+    hist: Histories,
+    k: int,
+    rules: Sequence[Rules | None],
+    allowed: np.ndarray | None = None,
+) -> list[np.ndarray]:
+    """Two-stage recommendation for many users, once per entry of `rules`; candidates are computed once."""
+
+    def one(_: int, h: Histories) -> list[np.ndarray]:
+        return ranked(stage, stage.candidates(h, stage.scores(h, allowed)), ranker, k, rules)
+
+    parts = parallel_map(one, hist)
+    return [np.concatenate([p[j] for p in parts]) for j in range(len(rules))]
 
 
 def ablate(X: np.ndarray, columns: np.ndarray) -> tuple[np.ndarray, np.ndarray]:

@@ -277,12 +277,29 @@ class Semantic:
 
 def top_k(scores: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
     """Best k per row as (items, scores); slots scored -inf are returned as item -1."""
+    live = np.flatnonzero((scores > NEG).any(0))  # most generators can only reach a few thousand items
+    if len(live) < scores.shape[1] // 2:
+        if len(live) == 0:
+            shape = (len(scores), min(k, scores.shape[1]))
+            return np.full(shape, -1), np.full(shape, NEG, dtype=scores.dtype)
+        items, val = top_k(scores[:, live], k) if len(live) > k else _sort_all(scores[:, live], k)
+        return np.where(items >= 0, live[items], -1), val
     k = min(k, scores.shape[1])
     part = np.argpartition(-scores, k - 1, axis=1)[:, :k]
-    val = np.take_along_axis(scores, part, 1)
+    return _ordered(part, np.take_along_axis(scores, part, 1))
+
+
+def _ordered(part: np.ndarray, val: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     order = np.lexsort((part, -val), axis=1)  # ties broken by item index: deterministic
     items, val = np.take_along_axis(part, order, 1), np.take_along_axis(val, order, 1)
     return np.where(np.isfinite(val), items, -1), val
+
+
+def _sort_all(scores: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
+    """Fewer reachable items than k: sort them all and pad."""
+    items, val = _ordered(np.broadcast_to(np.arange(scores.shape[1]), scores.shape), scores)
+    pad = ((0, 0), (0, k - scores.shape[1]))
+    return np.pad(items, pad, constant_values=-1), np.pad(val, pad, constant_values=NEG)
 
 
 def mask_seen(scores: np.ndarray, hist: Histories, repeatable: np.ndarray | None = None) -> np.ndarray:

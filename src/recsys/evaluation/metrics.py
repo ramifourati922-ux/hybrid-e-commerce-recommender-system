@@ -75,7 +75,8 @@ def intra_list_diversity(recs: np.ndarray, emb: np.ndarray) -> float:
 def novelty(recs: np.ndarray, item_counts: np.ndarray, n_users: int) -> float:
     """Mean self-information -log2 p(item), p = (count + 1) / (n_users + 1)."""
     info = -np.log2((item_counts + 1) / (n_users + 1))
-    return float(info[recs[recs >= 0]].mean())
+    shown = recs[recs >= 0]
+    return float(info[shown].mean()) if len(shown) else float("nan")
 
 
 def head_share(recs: np.ndarray, item_counts: np.ndarray, top: float = 0.01) -> float:
@@ -83,7 +84,8 @@ def head_share(recs: np.ndarray, item_counts: np.ndarray, top: float = 0.01) -> 
     n_head = max(1, int(np.ceil(len(item_counts) * top)))
     is_head = np.zeros(len(item_counts), dtype=bool)
     is_head[np.argsort(-item_counts, kind="stable")[:n_head]] = True
-    return float(is_head[recs[recs >= 0]].mean())
+    shown = recs[recs >= 0]
+    return float(is_head[shown].mean()) if len(shown) else float("nan")
 
 
 def evaluate(

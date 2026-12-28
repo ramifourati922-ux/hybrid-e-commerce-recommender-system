@@ -42,6 +42,15 @@ FEATURES = (
     "user_n",
     "user_recency_days",
 )
+# Prior knowledge for the ranker: more similarity, trend or popularity never lowers the score by itself.
+INCREASING = {
+    *(f"{s}_score" for s in SOURCES),
+    *(f"{s}_rr" for s in SOURCES),
+    "max_sim_recent",
+    "trend_log",
+    "cat_share",
+    "item_mean_rating",
+}
 CHUNK = 64  # users scored at once; keeps peak memory near 1 GB with 4 workers
 
 
@@ -166,8 +175,10 @@ class CandidateStage:
                 sims = self.semantic.emb[item[block]] @ self.semantic.emb[liked].T
                 X[block, col["max_sim_recent"]] = sims.max(1)
 
-        X[:, col["pop_log"]] = np.log1p(st.count[item])
-        X[:, col["trend_log"]] = np.log1p(st.trend[item])
+        # Relative to the current best-seller: absolute volumes drift between cutoffs.
+        X[:, col["pop_log"]] = np.log1p(st.count[item]) - np.log1p(st.count.max())
+        X[:, col["trend_log"]] = np.log1p(st.trend[item]) - np.log1p(st.trend.max())
+        X[:, col["trending_score"]] /= max(float(st.trend.max()), 1e-9)
         X[:, col["trend_ratio"]] = st.trend[item] / (st.count[item] + 1)
         X[:, col["item_age_days"]] = st.age_days[item]
         X[:, col["item_mean_rating"]] = st.mean_rating[item]
@@ -200,6 +211,19 @@ def parallel_map(fn, hist: Histories, workers: int = 4) -> list:
         return list(pool.map(lambda sc: fn(*sc), chunks(hist)))
 
 
+def final_scores(ranker: Ranker, X: np.ndarray) -> np.ndarray:
+    """Ranker score, except for users without any history, who get the trending order.
+
+    With nothing to personalise, the ranker did not beat plain trending on validation (reports/ranker.json).
+    """
+    s = ranker.predict(X)
+    new = X[:, FEATURES.index("user_n")] == 0
+    if new.any():
+        trend = X[new, FEATURES.index("trending_score")]
+        s[new] = np.log(trend + 1e-4) + 1e-3 * X[new, FEATURES.index("category_score")]
+    return s
+
+
 class Ranker:
     """LightGBM LambdaRank over the candidate features."""
 
@@ -212,10 +236,11 @@ class Ranker:
         X: np.ndarray,
         y: np.ndarray,
         groups: np.ndarray,
-        X_val: np.ndarray,
-        y_val: np.ndarray,
-        groups_val: np.ndarray,
+        X_val: np.ndarray | None = None,
+        y_val: np.ndarray | None = None,
+        groups_val: np.ndarray | None = None,
         params: dict | None = None,
+        rounds: int = 600,
     ) -> Ranker:
         import lightgbm as lgb
 
@@ -231,6 +256,7 @@ class Ranker:
             "bagging_freq": 1,
             "lambda_l2": 5.0,
             "lambdarank_truncation_level": 20,
+            "monotone_constraints": [int(f in INCREASING) for f in FEATURES],
             "seed": SEED,
             "deterministic": True,
             "force_row_wise": True,
@@ -239,11 +265,11 @@ class Ranker:
             **(params or {}),
         }
         train = lgb.Dataset(X, y, group=groups, feature_name=list(FEATURES))
+        if X_val is None:
+            return cls(lgb.train(p, train, rounds))
         val = lgb.Dataset(X_val, y_val, group=groups_val, reference=train)
-        booster = lgb.train(
-            p, train, 600, valid_sets=[val], callbacks=[lgb.early_stopping(40, verbose=False)]
-        )
-        return cls(booster)
+        stop = lgb.early_stopping(40, verbose=False)
+        return cls(lgb.train(p, train, rounds, valid_sets=[val], callbacks=[stop]))
 
     @classmethod
     def load(cls, path: str) -> Ranker:

@@ -17,6 +17,7 @@ from recsys.data.split import Histories, segment_of
 from recsys.explain import explain
 from recsys.models.encoder import TextEncoder
 from recsys.models.generators import mask_seen, top_k
+from recsys.models.hybrid import final_scores
 from recsys.models.postprocess import select
 from recsys.search import fuse
 
@@ -65,7 +66,7 @@ class Recommender:
         cand = stage.candidates(hist, stage.scores(hist))
         if not len(cand.item):
             return []
-        s = self.b.ranker.predict(cand.X)
+        s = final_scores(self.b.ranker, cand.X)
         pos = select(
             cand.item,
             s,

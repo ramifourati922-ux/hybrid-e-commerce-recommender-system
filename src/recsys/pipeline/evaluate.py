@@ -4,90 +4,98 @@ from __future__ import annotations
 
 import json
 import time
-from collections.abc import Callable
 
 import numpy as np
+import pandas as pd
 
 from recsys.config import ARTIFACTS, KS, REPORTS
 from recsys.data.split import EvalSet, Histories, Interactions, cutoffs, eval_set, leave_last_out
 from recsys.evaluation.metrics import bootstrap_diff, evaluate, per_user_accuracy
-from recsys.models.generators import BPR, NEG, Popularity
-from recsys.models.hybrid import CandidateStage, Ranker, parallel_map
+from recsys.models.generators import BPR, NEG, Popularity, mask_seen, top_k
+from recsys.models.hybrid import SOURCES, Candidates, CandidateStage, Ranker, parallel_map
 from recsys.models.postprocess import Rules
 from recsys.pipeline.common import (
     load_all,
     loggable,
     rank_lists,
+    ranked,
     read_params,
     recommend,
     tracked,
     write_json,
 )
-from recsys.pipeline.train_ranker import SEMANTIC_COLS
+from recsys.pipeline.train_ranker import SEMANTIC_COLS, subset
 
 HYBRID, FINAL = "Hybrid (re-ranker only)", "Hybrid + MMR + rules"
+SINGLE = {
+    "trending": "Popularity (recent)",
+    "category": "Popularity (by category)",
+    "knn": "Item-kNN",
+    "als": "ALS",
+    "semantic": "Semantic (e5)",
+}
+ORDER = (
+    "Popularity (global)",
+    "Popularity (recent)",
+    "Popularity (by category)",
+    "Item-kNN",
+    "ALS",
+    "BPR",
+    "Semantic (e5)",
+    "Rank fusion (RRF)",
+    "Hybrid without semantic",
+    HYBRID,
+    FINAL,
+)
 
 
 def load_rules() -> Rules:
     return Rules(**json.loads((ARTIFACTS / "ranker" / "rules.json").read_text()))
 
 
-def rrf(stage: CandidateStage, hist: Histories, k: int) -> np.ndarray:
+def rrf(c: Candidates, k: int) -> np.ndarray:
     """Naive hybrid: reciprocal-rank fusion of the generators. What the learned ranker has to beat."""
-
-    def one(_: int, h: Histories) -> np.ndarray:
-        c = stage.candidates(h, stage.scores(h))
-        rr = c.X[:, 5:10]
-        rank = np.divide(1.0, rr, out=np.full_like(rr, np.inf), where=rr > 0)
-        s = (1.0 / (60.0 + rank)).sum(1)
-        order = np.lexsort((-s, c.row))
-        pos = np.arange(len(order)) - np.searchsorted(c.row, np.arange(len(h)))[c.row]
-        out = np.full((len(h), k), -1)
-        top = pos < k
-        out[c.row[top], pos[top]] = c.item[order][top]
-        return out
-
-    return np.concatenate(parallel_map(one, hist))
+    rr = c.X[:, len(SOURCES) : 2 * len(SOURCES)]
+    rank = np.divide(1.0, rr, out=np.full_like(rr, np.inf), where=rr > 0)
+    s = (1.0 / (60.0 + rank)).sum(1)
+    order = np.lexsort((-s, c.row))
+    pos = np.arange(len(order)) - np.searchsorted(c.row, np.arange(c.n_users))[c.row]
+    out = np.full((c.n_users, k), -1)
+    top = pos < k
+    out[c.row[top], pos[top]] = c.item[order][top]
+    return out
 
 
 def run_models(
-    past: Interactions, now: int, ev: EvalSet, items, emb, k: int = 20
+    past: Interactions, now: int, ev: EvalSet, items: pd.DataFrame, emb: np.ndarray, k: int = 20
 ) -> tuple[CandidateStage, dict[str, np.ndarray]]:
+    """Every model on the same users. Generator scores are computed once and shared."""
     params = read_params()
     stage = CandidateStage.fit(past, now, items, emb, params)
     pop = Popularity(past, now)
     bpr = BPR.fit(past.k_core(5), pop, **params["bpr"])
     ranker = Ranker.load(str(ARTIFACTS / "ranker" / "hybrid.txt"))
     ablated = Ranker.load(str(ARTIFACTS / "ranker" / "no_semantic.txt"))
-    consumable = stage.stats.consumable
-    rules = load_rules()
+    repeatable, rules = stage.stats.consumable, load_rules()
 
-    def plain(gen) -> Callable[[], np.ndarray]:
-        return lambda: recommend(lambda _, h: gen.score(h), ev.hist, k, consumable)
+    def one(start: int, h: Histories) -> dict[str, np.ndarray]:
+        scores = stage.scores(h)
+        extra = {
+            "Popularity (global)": pop.score(h),
+            "BPR": bpr.score_users(ev.users[start : start + len(h)], h),
+        }
+        top = {n: top_k(mask_seen(s, h, repeatable), k)[0] for n, s in extra.items()}
+        top |= {n: top_k(scores[g], k)[0] for g, n in SINGLE.items()}
+        cand = stage.candidates(h, scores)
+        top["Rank fusion (RRF)"] = rrf(cand, k)
+        top["Hybrid without semantic"] = ranked(stage, cand, ablated, k, [None], SEMANTIC_COLS)[0]
+        top[HYBRID], top[FINAL] = ranked(stage, cand, ranker, k, [None, rules])
+        return top
 
-    jobs: dict[str, Callable[[], np.ndarray]] = {
-        "Popularity (global)": plain(pop),
-        "Popularity (recent)": plain(stage.trend),
-        "Popularity (by category)": plain(stage.category),
-        "Item-kNN": plain(stage.knn),
-        "ALS": plain(stage.als),
-        "BPR": lambda: recommend(
-            lambda s, h: bpr.score_users(ev.users[s : s + len(h)], h), ev.hist, k, consumable
-        ),
-        "Semantic (e5)": plain(stage.semantic),
-        "Rank fusion (RRF)": lambda: rrf(stage, ev.hist, k),
-        "Hybrid without semantic": lambda: rank_lists(
-            stage, ablated, ev.hist, k, None, columns=SEMANTIC_COLS
-        ),
-        HYBRID: lambda: rank_lists(stage, ranker, ev.hist, k, None),
-        FINAL: lambda: rank_lists(stage, ranker, ev.hist, k, rules),
-    }
-    recs = {}
-    for name, fn in jobs.items():
-        t = time.time()
-        recs[name] = fn()
-        print(f"  {name:<28} {time.time() - t:6.1f}s", flush=True)
-    return stage, recs
+    t = time.time()
+    parts = parallel_map(one, ev.hist)
+    print(f"  recommended for {len(ev.users)} users in {time.time() - t:.0f}s", flush=True)
+    return stage, {n: np.concatenate([p[n] for p in parts]) for n in ORDER}
 
 
 def cold_items(stage: CandidateStage, recs: dict[str, np.ndarray], ev: EvalSet) -> dict:
@@ -113,8 +121,6 @@ def cold_items(stage: CandidateStage, recs: dict[str, np.ndarray], ev: EvalSet) 
         name: {f"recall@{k}": float(per_user_accuracy(r[rows], cold_t, k)["recall"].mean()) for k in KS}
         for name, r in recs.items()
     }
-    from recsys.pipeline.train_ranker import subset
-
     sub = subset(ev, rows)
 
     def sem(_: int, h: Histories) -> np.ndarray:
@@ -125,7 +131,7 @@ def cold_items(stage: CandidateStage, recs: dict[str, np.ndarray], ev: EvalSet) 
     ranker = Ranker.load(str(ARTIFACTS / "ranker" / "hybrid.txt"))
     pool = {
         "Semantic (e5)": recommend(sem, sub.hist, 20, stage.stats.consumable),
-        HYBRID: rank_lists(stage, ranker, sub.hist, 20, None, allowed=is_new),
+        HYBRID: rank_lists(stage, ranker, sub.hist, 20, [None], allowed=is_new)[0],
     }
     out["within_pool"] = {
         n: {

@@ -39,6 +39,8 @@ def _short(title: str, n: int = 60) -> str:
 
 def pick_source(x: np.ndarray, shap: np.ndarray) -> str:
     retrieved = [s for j, s in enumerate(SOURCES) if x[len(SOURCES) + j] > 0]
+    if x[FEATURES.index("user_n")] == 0:  # ranked by trend, not by the model: no SHAP values to read
+        return "trending" if "trending" in retrieved else retrieved[0]
     return max(retrieved, key=lambda s: float(shap[FAMILY_COLS[s]].sum()))
 
 
