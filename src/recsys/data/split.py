@@ -167,7 +167,9 @@ def cutoffs() -> tuple[int, int, int]:
     return epoch(DATA_CFG.val_start), epoch(DATA_CFG.test_start), epoch(DATA_CFG.test_end)
 
 
-def leave_last_out(log: Interactions, n_users: int = 10_000, seed: int = SEED) -> tuple[Interactions, EvalSet]:
+def leave_last_out(
+    log: Interactions, n_users: int = 10_000, seed: int = SEED
+) -> tuple[Interactions, EvalSet]:
     """Hold out the last positive of sampled users with >= 5 interactions; history = what came before it."""
     n = np.bincount(log.user, minlength=log.n_users)
     pos_idx = np.flatnonzero(log.positive)

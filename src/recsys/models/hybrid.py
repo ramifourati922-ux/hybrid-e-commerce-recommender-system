@@ -15,6 +15,7 @@ from recsys.models.generators import (
     ALS,
     NEG,
     CategoryPopularity,
+    Generator,
     ItemKNN,
     Popularity,
     Semantic,
@@ -104,7 +105,7 @@ class CandidateStage:
         self.als, self.knn, self.semantic, self.stats = als, knn, semantic, stats
         self.category = CategoryPopularity(stats.trend, stats.cat)
         self.trend = Popularity.from_scores(stats.trend)
-        self.generators = {
+        self.generators: dict[str, Generator] = {
             "als": als,
             "knn": knn,
             "semantic": semantic,

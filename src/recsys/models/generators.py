@@ -131,11 +131,18 @@ class ALS:
     A user needs one known item, not a retraining, to get collaborative recommendations.
     """
 
-    def __init__(self, item_factors: np.ndarray, alpha: float, reg: float) -> None:
+    def __init__(
+        self, item_factors: np.ndarray, alpha: float, reg: float, gram: np.ndarray | None = None
+    ) -> None:
         self.y = item_factors.astype(np.float32)
         self.alpha, self.reg = alpha, reg
         self.known = np.abs(self.y).sum(1) > 0
-        self.gram = (self.y.T @ self.y).astype(np.float64) + reg * np.eye(self.y.shape[1])
+        # Passed explicitly when serving a subset of items: Y'Y must cover the full catalogue.
+        self.gram = (
+            gram
+            if gram is not None
+            else (self.y.T @ self.y).astype(np.float64) + reg * np.eye(self.y.shape[1])
+        )
 
     @classmethod
     def fit(
@@ -243,12 +250,15 @@ class BPR:
 class Semantic:
     """Cosine between item text embeddings and the recency-weighted mean of the user's items."""
 
-    def __init__(self, emb: np.ndarray, half_life_days: float = PROFILE_HALF_LIFE_DAYS) -> None:
+    def __init__(
+        self, emb: np.ndarray, half_life_days: float = PROFILE_HALF_LIFE_DAYS, mean: np.ndarray | None = None
+    ) -> None:
+        """With `mean`, `emb` is taken as already centred (the form saved in the model bundle)."""
         self.half_life = half_life_days
+        emb = emb.astype(np.float32)
         # e5 vectors share a large common direction; removing it spreads the similarities out.
-        self.raw = emb.astype(np.float32)
-        self.mean = self.raw.mean(0)
-        self.emb = self.center(self.raw)
+        self.mean = emb.mean(0) if mean is None else mean
+        self.emb = self.center(emb) if mean is None else emb
 
     def center(self, v: np.ndarray) -> np.ndarray:
         v = v - self.mean

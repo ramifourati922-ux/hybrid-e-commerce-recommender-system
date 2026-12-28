@@ -1,0 +1,22 @@
+[
+ {"intent": "wireless controller for PS4", "en": "wireless controller for PS4", "fr": "manette sans fil pour PS4", "ar": "يد تحكم لاسلكية لجهاز PS4",
+  "title": "controller|gamepad", "require": "ps4|playstation 4|dualshock 4", "exclude": "skin|case|cover|grip|charg|dock|stand|sticker|holder|cable|adapter|cap|mount|decal|shell|replacement|button|battery|joystick module"},
+ {"intent": "gaming headset with microphone", "en": "gaming headset with microphone", "fr": "casque de jeu avec micro", "ar": "سماعة رأس للألعاب مع ميكروفون",
+  "title": "headset|headphone", "require": "mic|headset", "exclude": "stand|hanger|holder|cable|cushion|ear pad|earpad|adapter|case|splitter|skin"},
+ {"intent": "racing steering wheel", "en": "racing steering wheel with pedals", "fr": "volant de course avec pédales", "ar": "عجلة قيادة لألعاب السباق مع دواسات",
+  "title": "wheel", "require": "racing|steering|pedal|driving", "exclude": "stand|mount|cover|sticker|cockpit"},
+ {"intent": "football game", "en": "football soccer game", "fr": "jeu de football", "ar": "لعبة كرة القدم",
+  "title": "fifa|soccer|pes 20|pro evolution|football|madden|nfl", "require": ".", "exclude": "controller|skin|case|cover|headset|grip|coins|points"},
+ {"intent": "protective case for Nintendo Switch", "en": "protective carrying case for Nintendo Switch", "fr": "housse de protection pour Nintendo Switch", "ar": "حقيبة حماية لجهاز نينتندو سويتش",
+  "title": "case|bag|pouch|cover", "require": "switch", "exclude": "game case only"},
+ {"intent": "gaming mouse", "en": "gaming mouse for PC", "fr": "souris de jeu pour ordinateur", "ar": "فأرة ألعاب للكمبيوتر",
+  "title": "mouse|mice", "require": "gaming|game|dpi|optical", "exclude": "pad|mat|skate|feet|cable|bungee|mickey|keyboard cover"},
+ {"intent": "mechanical keyboard", "en": "mechanical gaming keyboard", "fr": "clavier mécanique pour gamer", "ar": "لوحة مفاتيح ميكانيكية للألعاب",
+  "title": "keyboard|keypad", "require": "mechanical", "exclude": "cover|keycaps? set|wrist|cable"},
+ {"intent": "charging station for controllers", "en": "charging station for controllers", "fr": "station de charge pour manettes", "ar": "محطة شحن لأذرع التحكم",
+  "title": "charg", "require": "controller|joy-?con|dualshock|dualsense", "exclude": "skin"},
+ {"intent": "dance game", "en": "dance game", "fr": "jeu de danse", "ar": "لعبة رقص",
+  "title": "danc|zumba", "require": ".", "exclude": "skin|sticker"},
+ {"intent": "virtual reality headset", "en": "virtual reality headset", "fr": "casque de réalité virtuelle", "ar": "نظارة الواقع الافتراضي",
+  "title": "vr|virtual reality|oculus|vive", "require": "headset|glasses|goggles|quest|rift|vive|system|viewer", "exclude": "strap|stand|cover|case|lens protector|cable|mount|pad|battery|skin|charger|grip|adapter|holder|mask|bag|dock"}
+]

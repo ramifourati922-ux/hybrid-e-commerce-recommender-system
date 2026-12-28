@@ -1,0 +1,8 @@
+.venv
+.git
+data
+artifacts
+mlruns
+mlflow.db*
+**/__pycache__
+.*_cache

@@ -8,7 +8,7 @@ import numpy as np
 
 from recsys.config import SEED
 from recsys.data.split import cutoffs, eval_set
-from recsys.models.generators import ALS, BPR, ItemKNN, Popularity, Semantic
+from recsys.models.generators import ALS, BPR, Generator, ItemKNN, Popularity, Semantic
 from recsys.pipeline.common import PARAMS, load_all, ndcg10, recommend, tracked, write_json
 
 TRIALS = {"als": 20, "bpr": 20, "knn": 20, "semantic": 6}
@@ -63,11 +63,13 @@ def main(model: str) -> None:
             bpr = BPR.fit(ui, fallback, **p)
             fn = lambda s, h: bpr.score_users(ev.users[s : s + len(h)], h)  # noqa: E731
         else:
-            gen = {
-                "als": lambda: ALS.fit(ui, **p),
-                "knn": lambda: ItemKNN.fit(ui, **p),
-                "semantic": lambda: Semantic(emb, **p),
-            }[model]()
+            gen: Generator
+            if model == "als":
+                gen = ALS.fit(ui, **p)
+            elif model == "knn":
+                gen = ItemKNN.fit(ui, **p)
+            else:
+                gen = Semantic(emb, **p)
             fn = lambda s, h: gen.score(h)  # noqa: E731
         return ndcg10(recommend(fn, ev.hist, 10, consumable), ev)
 

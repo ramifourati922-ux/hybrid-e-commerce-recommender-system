@@ -1,0 +1,14 @@
+# Needs a trained bundle in ./artifacts (uv run python tasks.py all). Ports are bound to 127.0.0.1 only.
+services:
+  api:
+    build: { context: ., dockerfile: docker/Dockerfile, target: api }
+    ports: ["127.0.0.1:8000:8000"]
+    volumes:
+      - ./artifacts:/srv/artifacts
+      - ./data/models:/srv/data/models:ro
+  app:
+    build: { context: ., dockerfile: docker/Dockerfile, target: app }
+    ports: ["127.0.0.1:8501:8501"]
+    volumes:
+      - ./artifacts:/srv/artifacts:ro
+      - ./data/models:/srv/data/models:ro
